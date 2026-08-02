@@ -34,8 +34,25 @@ ENV/
 .DS_Store
 Thumbs.db
 
-# Project specific
-output/
+# Private local financial inputs
+/data/
+/*.csv
+/*.tsv
+/*.ofx
+/*.qfx
+/*.qif
+/*.xls
+/*.xlsx
+
+# Generated reports
+/output/
+/report/
+/reports/
+/*.html
+/*.pdf
+/spending_data.js
+/spending_report.css
+/spending_report.js
 
 # PyInstaller
 *.spec

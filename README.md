@@ -47,6 +47,26 @@ Full documentation is available at **[tallyai.money](https://tallyai.money)**:
 | `tally inspect` | Analyze CSV structure |
 | `tally reference` | Show full syntax reference |
 
+## Keep Financial Data Out of Git
+
+This repository ignores conventional top-level import/export paths and report
+files. CI also rejects tracked Tally HTML reports, JSON comparison sidecars,
+and external CSS/JavaScript/data sidecars even when they are force-added,
+renamed, or written to a custom directory.
+
+If the check finds an artifact, keep it outside the repository and remove it
+from the index without deleting the local file:
+
+```bash
+git rm --cached -- <path>
+```
+
+This is a backstop, not a general-purpose secret scanner. Content detection
+cannot recognize a report after its Tally-specific signatures are deliberately
+removed or transformed, and deleting a tracked file does not erase it from Git
+history. If private data was already pushed, stop and coordinate history
+cleanup before continuing.
+
 ## License
 
 MIT

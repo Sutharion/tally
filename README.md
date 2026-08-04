@@ -49,10 +49,11 @@ Full documentation is available at **[tallyai.money](https://tallyai.money)**:
 
 ## Keep Financial Data Out of Git
 
-This repository ignores conventional top-level import/export paths and report
-files. CI also rejects tracked Tally HTML reports, JSON comparison sidecars,
-and external CSS/JavaScript/data sidecars even when they are force-added,
-renamed, or written to a custom directory.
+This repository ignores conventional import/export directories at any depth
+and common root-level export files, while preserving synthetic data under
+`tests/fixtures/`. CI also rejects tracked Tally HTML reports, JSON comparison
+sidecars, and external CSS/JavaScript/data sidecars even when they are
+force-added, renamed, or written to a custom directory.
 
 If the check finds an artifact, keep it outside the repository and remove it
 from the index without deleting the local file:

@@ -9,7 +9,7 @@ import sys
 from dataclasses import dataclass
 
 
-PROTECTED_ROOT_DIRECTORIES = frozenset({"data", "output", "report", "reports"})
+PROTECTED_DIRECTORIES = frozenset({"data", "output", "report", "reports"})
 PROTECTED_ROOT_SUFFIXES = frozenset(
     {
         ".csv",
@@ -87,7 +87,14 @@ def normalize_path(path: str) -> str:
 
 def staged_entries() -> list[IndexEntry]:
     entries = []
-    for record in run_git("ls-files", "--stage", "-z").split(b"\0"):
+    for record in run_git(
+        "ls-files",
+        "--full-name",
+        "--stage",
+        "-z",
+        "--",
+        ":/",
+    ).split(b"\0"):
         if not record:
             continue
         metadata, raw_path = record.split(b"\t", 1)
@@ -146,8 +153,14 @@ def protected_path_reason(path: str) -> str | None:
         return None
 
     parts = normalized.split("/")
-    if parts[0] in PROTECTED_ROOT_DIRECTORIES:
-        return f"reserved top-level directory '{parts[0]}/'"
+    for index, part in enumerate(parts[:-1]):
+        is_fixture_data = (
+            part == "data"
+            and index >= 2
+            and parts[:2] == ["tests", "fixtures"]
+        )
+        if part in PROTECTED_DIRECTORIES and not is_fixture_data:
+            return f"reserved directory '{part}/'"
 
     basename = parts[-1]
     if len(parts) == 1 and posixpath.splitext(basename)[1] in PROTECTED_ROOT_SUFFIXES:

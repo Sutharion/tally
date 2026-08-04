@@ -35,7 +35,9 @@ ENV/
 Thumbs.db
 
 # Private local financial inputs (case-insensitive on every platform)
-/[Dd][Aa][Tt][Aa]/
+[Dd][Aa][Tt][Aa]/
+!/tests/fixtures/**/[Dd][Aa][Tt][Aa]/
+!/tests/fixtures/**/[Dd][Aa][Tt][Aa]/**
 /*.[Cc][Ss][Vv]
 /*.[Tt][Ss][Vv]
 /*.[Oo][Ff][Xx]
@@ -45,9 +47,9 @@ Thumbs.db
 /*.[Xx][Ll][Ss][Xx]
 
 # Generated reports
-/[Oo][Uu][Tt][Pp][Uu][Tt]/
-/[Rr][Ee][Pp][Oo][Rr][Tt]/
-/[Rr][Ee][Pp][Oo][Rr][Tt][Ss]/
+[Oo][Uu][Tt][Pp][Uu][Tt]/
+[Rr][Ee][Pp][Oo][Rr][Tt]/
+[Rr][Ee][Pp][Oo][Rr][Tt][Ss]/
 /*.[Hh][Tt][Mm][Ll]
 /*.[Pp][Dd][Ff]
 /*.[Jj][Ss][Oo][Nn]

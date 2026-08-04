@@ -118,9 +118,12 @@ def force_add(repo: Path, *paths: Path) -> None:
     "relative_path",
     [
         "DaTa/import.CSV",
+        "tally/DaTa/import.CSV",
         "OuTpUt/summary.JSON",
+        "tally/OuTpUt/summary.JSON",
         "RePoRt/custom.PDF",
         "RePoRtS/custom.HTML",
+        "nested/RePoRtS/custom.HTML",
         "export.QFX",
         "analysis.JsOn",
         "nested/SPENDING_DATA.JS",
@@ -158,6 +161,23 @@ def test_force_added_root_export_is_rejected(tmp_path: Path) -> None:
     assert "custom.JSON" in result.stderr
     assert "git rm --cached" in result.stderr
     assert "does not erase Git history" in result.stderr
+
+
+def test_force_added_nested_private_directories_are_rejected(tmp_path: Path) -> None:
+    repo = init_repo(tmp_path / "repo")
+    input_file = repo / "tally" / "data" / "statement.csv"
+    report = repo / "tally" / "output" / "printed.pdf"
+    input_file.parent.mkdir(parents=True)
+    report.parent.mkdir(parents=True)
+    input_file.write_text("synthetic,input\n")
+    report.write_bytes(b"%PDF-synthetic-test\n")
+    force_add(repo, input_file, report)
+
+    result = guard(repo)
+
+    assert result.returncode == 1
+    assert "tally/data/statement.csv" in result.stderr
+    assert "tally/output/printed.pdf" in result.stderr
 
 
 def test_default_html_json_pair_is_ignored_by_ordinary_add(tmp_path: Path) -> None:
@@ -242,6 +262,25 @@ def test_legitimate_source_and_fixture_json_are_allowed(tmp_path: Path) -> None:
     assert guard(repo).returncode == 0
 
 
+def test_synthetic_fixture_data_directory_remains_addable(tmp_path: Path) -> None:
+    repo = init_repo(tmp_path / "repo")
+    fixture = repo / "tests" / "fixtures" / "example" / "data" / "input.csv"
+    fixture.parent.mkdir(parents=True)
+    fixture.write_text("column\nsynthetic\n")
+
+    git(repo, "add", str(fixture.relative_to(repo)))
+
+    ignored = git(
+        repo,
+        "check-ignore",
+        "--no-index",
+        str(fixture.relative_to(repo)),
+        check=False,
+    )
+    assert ignored.returncode == 1
+    assert guard(repo).returncode == 0
+
+
 def test_source_code_containing_report_signatures_is_allowed(tmp_path: Path) -> None:
     repo = init_repo(tmp_path / "repo")
     source = repo / "src" / "signatures.py"
@@ -303,7 +342,28 @@ def test_backslash_separators_are_normalized(tmp_path: Path) -> None:
     result = guard(repo)
 
     assert result.returncode == 1
-    assert "reserved top-level directory 'output/'" in result.stderr
+    assert "reserved directory 'output/'" in result.stderr
+
+
+def test_guard_scans_full_index_from_nested_working_directory(tmp_path: Path) -> None:
+    repo = init_repo(tmp_path / "repo")
+    source_dir = repo / "src"
+    source_dir.mkdir()
+    source_json = source_dir / "schema.json"
+    source_json.write_text('{"description": "public schema metadata"}\n')
+    git(repo, "add", str(source_json.relative_to(repo)))
+
+    safe_result = guard(source_dir)
+    assert safe_result.returncode == 0
+
+    report = repo / "root-report.json"
+    report.write_text(export_json(empty_stats()), encoding="utf-8")
+    force_add(repo, report)
+
+    result = guard(source_dir)
+
+    assert result.returncode == 1
+    assert "root-report.json" in result.stderr
 
 
 def test_guard_uses_only_current_index_in_shallow_checkout(tmp_path: Path) -> None:

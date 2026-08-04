@@ -185,7 +185,7 @@ def test_generated_html_json_and_external_sidecars_are_rejected_anywhere(
 
     assert result.returncode == 1
     for artifact in artifacts:
-        assert str(artifact.relative_to(repo)) in result.stderr
+        assert artifact.relative_to(repo).as_posix() in result.stderr
     assert "Tally HTML report" in result.stderr
     assert "Tally JSON report" in result.stderr
     assert "Tally report data JavaScript" in result.stderr

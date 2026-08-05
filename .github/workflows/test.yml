@@ -7,6 +7,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   # Unit tests run on both platforms (fast, no browser needed)
   unit-tests:
@@ -23,6 +26,9 @@ jobs:
 
       - name: Set up Python 3.12
         run: uv python install 3.12
+
+      - name: Check repository hygiene
+        run: uv run --no-project python .github/scripts/check_repository_hygiene.py
 
       - name: Install dependencies
         run: uv sync --extra dev

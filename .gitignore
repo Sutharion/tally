@@ -34,8 +34,31 @@ ENV/
 .DS_Store
 Thumbs.db
 
-# Project specific
-output/
+# Private local financial inputs (case-insensitive on every platform)
+[Dd][Aa][Tt][Aa]/
+!/tests/fixtures/**/[Dd][Aa][Tt][Aa]/
+!/tests/fixtures/**/[Dd][Aa][Tt][Aa]/**
+/*.[Cc][Ss][Vv]
+/*.[Tt][Ss][Vv]
+/*.[Oo][Ff][Xx]
+/*.[Qq][Ff][Xx]
+/*.[Qq][Ii][Ff]
+/*.[Xx][Ll][Ss]
+/*.[Xx][Ll][Ss][Xx]
+
+# Generated reports
+[Oo][Uu][Tt][Pp][Uu][Tt]/
+[Rr][Ee][Pp][Oo][Rr][Tt]/
+[Rr][Ee][Pp][Oo][Rr][Tt][Ss]/
+/*.[Hh][Tt][Mm][Ll]
+/*.[Pp][Dd][Ff]
+/*.[Jj][Ss][Oo][Nn]
+!/.mcp.json
+**/[Ss][Pp][Ee][Nn][Dd][Ii][Nn][Gg]_[Dd][Aa][Tt][Aa].[Jj][Ss]
+**/[Ss][Pp][Ee][Nn][Dd][Ii][Nn][Gg]_[Rr][Ee][Pp][Oo][Rr][Tt].[Cc][Ss][Ss]
+**/[Ss][Pp][Ee][Nn][Dd][Ii][Nn][Gg]_[Rr][Ee][Pp][Oo][Rr][Tt].[Jj][Ss]
+!/src/tally/spending_report.css
+!/src/tally/spending_report.js
 
 # PyInstaller
 *.spec
